@@ -79,12 +79,6 @@ export async function handler(ignored: any): Promise<Record<string, number> | Ht
             MetricName: "CPUCreditBalance",
             Namespace: "AWS/RDS",
             ...average
-        },
-        "eb2_cpu": {
-            Dimensions: [{Name: "InstanceId", Value: "i-08ee3fc543a784ba9"}],
-            MetricName: "CPUUtilization",
-            Namespace: "AWS/EC2",
-            ...maximum
         }
     };
 

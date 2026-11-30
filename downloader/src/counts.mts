@@ -60,7 +60,6 @@ interface CloudWatchPayload {
     dl_retry_length: number;
     db_cpu: number;
     db_credit: number;
-    eb2_cpu: number;
 }
 
 const GEEK_TABLE = "geek_connections";
@@ -110,7 +109,7 @@ export async function handler(event: { Payload: CloudWatchPayload }): Promise<vo
             counters.express_calls, toProcess.processCollection || 0, toProcess.processPlayed || 0, toProcess.processYear || 0, toProcess.processGame || 0,
             toProcess.processDesigner || 0, toProcess.processPublisher || 0, processFails.processCollection || 0, processFails.processPlayed || 0,
             processFails.processYear || 0, processFails.processGame || 0, processFails.processDesigner || 0, processFails.processPublisher || 0,
-            auth, authTasks, plays, notGeeks, notGames, cw.dl_opt_age, cw.dl_opt_length, cw.dl_ipt_age, cw.dl_ipt_length, cw.dl_plays_age, cw.dl_plays_length, cw.dl_retry_length, cw.db_cpu, cw.db_credit, cw.eb2_cpu,
+            auth, authTasks, plays, notGeeks, notGames, cw.dl_opt_age, cw.dl_opt_length, cw.dl_ipt_age, cw.dl_ipt_length, cw.dl_plays_age, cw.dl_plays_length, cw.dl_retry_length, cw.db_cpu, cw.db_credit, 0,
             delta_downloader_processed, delta_slowdowns, delta_page_views, delta_blog_views, delta_plays, delta_api_calls, delta_express_calls,
             geek_table, connection_table, delta_rust_calls, counters.rust_calls, counters.adventure_views, counters.doco_views, delta_doco_views, delta_adventure_views];
         await conn.query(insertSql, values);
