@@ -22,6 +22,7 @@ interface WebsockMessage {
 }
 
 export class System {
+    public sqsClient: SQSClient;
     logBucket: string;
     cacheBucket: string;
     snsTopic: string;
@@ -38,6 +39,13 @@ export class System {
     extrasToken: string;
     playsToken: string;
     collectionToken: string;
+
+    constructor() {
+        // Create an Amazon S3 service client object.
+        this.sqsClient = new SQSClient({
+            region: process.env.REGION,
+        });
+    }
 
     async getObjectFromS3(bucket: string, objectKey: string): Promise<string | HttpResponse> {
         const s3Client = new S3Client({
@@ -170,14 +178,13 @@ export class System {
     }
 
     async sendMessage(geeks: string[], topics: string[], body: any): Promise<void> {
-        const sqs = new SQSClient({ region: process.env.REGION });
         const payload: WebsockMessage = { body, topics, users: geeks };
         const command = new SendMessageCommand({
             QueueUrl: this.messageQueue,
             MessageBody: JSON.stringify(payload)
         });
         try {
-            const resp = await sqs.send(command);
+            const resp = await this.sqsClient.send(command);
         } catch (error) {
             console.log(error);
         }

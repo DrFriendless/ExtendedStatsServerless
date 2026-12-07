@@ -226,11 +226,15 @@ async function loadExpansionData(conn: mysql.Connection): Promise<ExpansionData>
 }
 
 export async function doProcessCollectionCleanup(conn: mysql.Connection, geek: string, items: number[], url: string): Promise<void> {
-    const geekid = await getGeekId(conn, geek);
-    await doRestrictCollectionToGames(conn, geekid, items);
-    await doMarkUrlProcessed(conn, "processCollection", url);
-    await doUpdateFrontPageGeek(conn, geek);
-    await doUpdateNormalisedRankings(conn, geek);
+    try {
+        const geekid = await getGeekId(conn, geek);
+        await doRestrictCollectionToGames(conn, geekid, items);
+        await doMarkUrlProcessed(conn, "processCollection", url);
+        await doUpdateFrontPageGeek(conn, geek);
+        await doUpdateNormalisedRankings(conn, geekid);
+    } catch (err) {
+        console.log(err);
+    }
 }
 
 async function doRestrictCollectionToGames(conn: mysql.Connection, geekid: number, items: number[]): Promise<void> {
@@ -870,8 +874,7 @@ export async function doUpdateBGGTop50(conn: mysql.Connection, games: number[]) 
     await doUpdateSeries(conn, [ { name: "BGG Top 50", games } ]);
 }
 
-async function doUpdateNormalisedRankings(conn: mysql.Connection, geekName: string) {
-    const geekId = await getGeekId(conn, geekName);
+async function doUpdateNormalisedRankings(conn: mysql.Connection, geekId: number) {
     const geekRows: { game: number, rating: number }[] =
         [... await conn.query("select game, rating from geekgames where geekId = ? and rating > 0", [geekId])];
     const c = geekRows.length;
@@ -893,8 +896,7 @@ async function doUpdateNormalisedRankings(conn: mysql.Connection, geekName: stri
     }
     const ggs: number[] = (await conn.query("select game from geekgames where geekid = ?", [geekId])).map((row: { game: number }) => row.game);
     for (const gg of ggs) {
-        let nr = normalisedRatingsForGames[gg.toString()];
-        if (nr === undefined) nr = 0;
+        let nr = normalisedRatingsForGames[gg.toString()] || 0;
         await conn.query("update geekgames set normrating = ? where geekid = ? and game = ?",
             [ nr, geekId, gg ]);
     }

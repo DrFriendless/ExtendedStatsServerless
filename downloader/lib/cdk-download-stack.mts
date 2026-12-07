@@ -425,7 +425,7 @@ class DownloaderInsideConstruct extends Construct {
       }
     }
     if (writeLambda) {
-      const mapping = new sources.SqsEventSource(outputQueue, {batchSize: 10, enabled: true });
+      const mapping = new sources.SqsEventSource(outputQueue, {batchSize: 5, enabled: true });
       writeLambda.addEventSource(mapping);
     } else {
       console.log("There isn't any write lambda");

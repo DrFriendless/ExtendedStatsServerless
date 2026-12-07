@@ -1,4 +1,4 @@
-import {isHttpResponse} from "./system.mjs";
+import {isHttpResponse, System} from "./system.mjs";
 import {InsideSystem, loadInsideSystem} from "./insidesystem.mjs";
 import {
     doEnsureGames,
@@ -15,7 +15,6 @@ import {
 } from "./mysql-rds.mjs";
 import {
     AbstractDownloadRequest,
-    EnsureGamesMessage,
     FileToProcess,
     ProcessMethod,
     QueueMessage,
@@ -67,18 +66,21 @@ export async function handleWriteResult(event: { Records: { body: string, receip
             await system.asyncWithConnection(async conn => {
                 const sql = 'update counters set downloader_processed = downloader_processed + ?';
                 await conn.query(sql, [ensures.length]);
-            });
+            }).catch(err => console.log(err));
         }
     }
 
     for (const record of bodies) {
         if (record.discriminator !== "EnsureGamesMessage") {
+            let t0 = new Date().getTime();
             console.log(JSON.stringify(record));
             await handleQueueMessage(system, record);
+            let t1 = new Date().getTime();
+            console.log(`Performance: ${record.discriminator} took ${t1-t0}ms`);
             await system.asyncWithConnection(async conn => {
                 const sql = 'update counters set downloader_processed = downloader_processed + 1';
                 await conn.query(sql);
-            });
+            }).catch(err => console.log(err));
         }
     }
 }
@@ -125,6 +127,7 @@ async function startTasks(system: InsideSystem): Promise<any> {
     if (retried && retried.length > 0) {
         for (const m of retried) {
             howManyToDo--;
+            console.log(`Error: retry ${JSON.stringify(m as any['continuationData'])}`);
             await system.sendToFifoQueueWithDelay(system.inputQueue, m, 0, "retry");
         }
     }

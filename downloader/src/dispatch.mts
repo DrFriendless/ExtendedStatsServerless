@@ -11,9 +11,6 @@ import {
 } from './interfaces.mjs';
 import {System} from "./system.mjs";
 
-// Create an Amazon S3 service client object.
-const sqsClient = new SQSClient({ region: process.env.REGION, useDualstackEndpoint: true });
-
 export async function sendToRetryQueue(system: System, body: DownloadRequest): Promise<void> {
     const b = JSON.stringify(body);
     const command = new SendMessageCommand({
@@ -21,7 +18,7 @@ export async function sendToRetryQueue(system: System, body: DownloadRequest): P
         MessageBody: b,
         MessageGroupId: body.requestId
     });
-    const dispatchResult: SendMessageCommandOutput = await sqsClient.send(command);
+    const dispatchResult: SendMessageCommandOutput = await system.sqsClient.send(command);
     if (dispatchResult.$metadata.httpStatusCode !== 200) {
         console.log(`Error in sendToRetryQueue: ${JSON.stringify(dispatchResult)}`);
     }
@@ -51,7 +48,7 @@ async function sendToDownloaderFifoQueue(system: System, body: QueueMessage, det
         MessageBody: b,
         MessageGroupId: body.discriminator
     });
-    const dispatchResult: SendMessageCommandOutput = await sqsClient.send(command);
+    const dispatchResult: SendMessageCommandOutput = await system.sqsClient.send(command);
     if (dispatchResult.$metadata.httpStatusCode !== 200) {
         console.log(`Error in sendToDownloaderFifoQueue: ${JSON.stringify(dispatchResult)}`);
     }

@@ -102,6 +102,9 @@ export async function completeProcessCollection(event: ContinuationDownloadRespo
     event.received = new Date().getTime();
     const stats = copyRequestStats(event);
 
+    if (event.attempts > 1) {
+        console.warn(`Error: attempt ${event.attempts} for ${JSON.stringify(event.continuationData)}`);
+    }
     const cx = await extractContinuationDataSingle(system, event);
     if (cx) {
         const collection = await extractUserCollectionFromPage(cx.continuationData.geek, cx.xml, cx.continuationData.url, stats);
@@ -194,6 +197,10 @@ export async function prehandle(events: ToProcessElement[]) {
     if (isHttpResponse(system)) return system;
 
     console.log(JSON.stringify(events));
+    if (!events) {
+        console.log("Error: prehandle doesn't see any events");
+        return;
+    }
 
     for (const event of events) {
         if (event.processMethod === "processUser") {
